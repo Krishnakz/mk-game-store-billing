@@ -1,4 +1,11 @@
 <?php
+session_start();
+if (!isset($_SESSION['access'])) {
+    header('Content-Type: application/json');
+    http_response_code(401);
+    echo json_encode(['error' => 'Authentication required']);
+    exit;
+}
 include 'db.php';
 
 header('Content-Type: application/json');
