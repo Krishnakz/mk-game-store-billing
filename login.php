@@ -258,7 +258,7 @@ body::before {
                         </label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
-                            <input type="email" name="email" class="form-control" placeholder="admin@mkgames.com" required>
+                            <input type="email" name="email" class="form-control" placeholder="admin@example.com" required>
                         </div>
                     </div>
 
@@ -317,7 +317,7 @@ include 'db.php';
 if (isset($_POST['login'])) {
 
     $email = trim($_POST['email']);
-    $password = trim($_POST['password']);
+    $password = (string)($_POST['password'] ?? '');
 
    $sql = "SELECT * FROM users WHERE email = ?";
     $stmt = $conn->prepare($sql);
@@ -335,8 +335,9 @@ if (isset($_POST['login'])) {
 
         $row = $result->fetch_assoc();
 
-        // Plain-text password check
-        if ($password == $row['password']) {
+        // Only verified password hashes are accepted.
+        if (password_verify($password, $row['password'])) {
+            session_regenerate_id(true);
 
             $_SESSION['access'] = $email;
              
@@ -344,14 +345,14 @@ if (isset($_POST['login'])) {
 
         } else {
 
-            $_SESSION['login_error'] = "Invalid Password";
+            $_SESSION['login_error'] = "Invalid email or password";
            echo "<script>window.open('login.php','_self')</script>";
 
         }
 
     } else {
 
-        $_SESSION['login_error'] = "Invalid Email";
+        $_SESSION['login_error'] = "Invalid email or password";
      echo "<script>window.open('login.php','_self')</script>";
 
     }
